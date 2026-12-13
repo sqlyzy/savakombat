@@ -20,19 +20,9 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
         
-        /* ЭКРАН ЗАГРУЗКИ (блокирует всё до получения данных) */
-        #loading-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-color); z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            transition: opacity 0.3s;
-        }
+        #loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.3s; }
         #loading-screen.hidden { opacity: 0; pointer-events: none; }
-        .loader {
-            width: 50px; height: 50px; border: 5px solid var(--surface-color);
-            border-top-color: var(--accent-color); border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+        .loader { width: 50px; height: 50px; border: 5px solid var(--surface-color); border-top-color: var(--accent-color); border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
         .loading-text { margin-top: 20px; font-weight: 600; color: var(--text-secondary); }
 
@@ -71,8 +61,9 @@
         .buy-btn span { font-size: 11px; opacity: 0.8; }
         .buy-btn:disabled { background: rgba(139, 155, 175, 0.3); color: var(--text-secondary); cursor: not-allowed; }
         
-        .skin-card { display: flex; align-items: center; gap: 15px; background: var(--surface-color); padding: 12px; border-radius: 20px; margin-bottom: 12px; border: 1px solid var(--border-color); transition: background-color 0.3s; }
-        .skin-card.locked { opacity: 0.5; filter: grayscale(1); }
+        .skin-card { display: flex; align-items: center; gap: 15px; background: var(--surface-color); padding: 12px; border-radius: 20px; margin-bottom: 12px; border: 2px solid transparent; transition: 0.2s; cursor: pointer; }
+        .skin-card.locked { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+        .skin-card.active { border-color: var(--accent-color); background: rgba(46,166,255,0.1); }
         .skin-card img { width: 60px; height: 60px; object-fit: contain; }
         .skin-info { flex: 1; }
         .skin-name { font-weight: 700; font-size: 16px; }
@@ -80,6 +71,13 @@
 
         .setting-row { background: var(--surface-color); border-radius: 20px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
         .setting-title { font-size: 16px; font-weight: 600; }
+        
+        /* Стили для поля ввода */
+        .promo-input { flex:1; padding: 10px 15px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); font-family: inherit; font-weight: 600; outline: none; transition: 0.2s; }
+        .promo-input:focus { border-color: var(--accent-color); }
+        .promo-btn { background: var(--accent-color); color: white; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.2s; }
+        .promo-btn:active { transform: scale(0.95); }
+
         .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
@@ -106,8 +104,6 @@
     </style>
 </head>
 <body>
-
-    <!-- ЭКРАН ЗАГРУЗКИ -->
     <div id="loading-screen">
         <div class="loader"></div>
         <div class="loading-text">Загрузка профиля...</div>
@@ -147,16 +143,38 @@
         <div class="tab-page" id="tab-skins">
             <div class="scroll-area">
                 <div class="section-title">Твои Скины</div>
-                <div class="skin-card" id="skin-1"><img src="3.png" alt="Бедный"><div class="skin-info"><div class="skin-name">Бедный</div><div class="skin-req">Доступен</div></div></div>
-                <div class="skin-card locked" id="skin-2"><img src="2.png" alt="Обычный"><div class="skin-info"><div class="skin-name">Обычный</div><div class="skin-req">10 000 🪙</div></div></div>
-                <div class="skin-card locked" id="skin-3"><img src="1.png" alt="Богатый"><div class="skin-info"><div class="skin-name">Богатый</div><div class="skin-req">500 000 🪙</div></div></div>
-                <div class="skin-card locked" id="skin-4"><img src="4.png" alt="Бизнесмен"><div class="skin-info"><div class="skin-name">Бизнесмен</div><div class="skin-req">10 000 000 🪙</div></div></div>
+                <div class="skin-card active" id="skin-1" onclick="selectSkin('3.png')">
+                    <img src="3.png" alt="Бедный">
+                    <div class="skin-info"><div class="skin-name">Бедный</div><div class="skin-req">Доступен всегда</div></div>
+                </div>
+                <div class="skin-card locked" id="skin-2" onclick="selectSkin('2.png')">
+                    <img src="2.png" alt="Обычный">
+                    <div class="skin-info"><div class="skin-name">Обычный</div><div class="skin-req">Накопи 10 000 🪙</div></div>
+                </div>
+                <div class="skin-card locked" id="skin-3" onclick="selectSkin('1.png')">
+                    <img src="1.png" alt="Богатый">
+                    <div class="skin-info"><div class="skin-name">Богатый</div><div class="skin-req">Накопи 500 000 🪙</div></div>
+                </div>
+                <div class="skin-card locked" id="skin-4" onclick="selectSkin('4.png')">
+                    <img src="4.png" alt="Бизнесмен">
+                    <div class="skin-info"><div class="skin-name">Бизнесмен</div><div class="skin-req">Накопи 10 000 000 🪙</div></div>
+                </div>
             </div>
         </div>
 
         <div class="tab-page" id="tab-settings">
             <div class="scroll-area">
                 <div class="section-title">Настройки</div>
+                
+                <!-- ПРОМОКОД -->
+                <div class="setting-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                    <div class="setting-title">🎁 Ввести промокод</div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="promo-input" class="promo-input" placeholder="Введи код..." autocomplete="off">
+                        <button id="promo-btn" class="promo-btn">ОК</button>
+                    </div>
+                </div>
+
                 <div class="setting-row">
                     <div class="setting-title">Светлая тема</div>
                     <label class="switch">
@@ -164,6 +182,7 @@
                         <span class="slider"></span>
                     </label>
                 </div>
+                
                 <div class="section-title" style="margin-top: 25px;">🏆 Топ-10 игроков</div>
                 <div id="leaderboard-list"><div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Загрузка...</div></div>
             </div>
@@ -188,7 +207,6 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.setHeaderColor('#17212b'); tg.setBackgroundColor('#17212b'); }
 
-    // === ФЛАГ ЗАГРУЗКИ (главная защита от сброса) ===
     let isLoaded = false;
 
     // === USER ID ===
@@ -205,13 +223,13 @@
         userId = stored;
         userName = 'Игрок Web';
     }
-    console.log("USER ID:", userId);
 
     // === СОСТОЯНИЕ ===
     let state = {
         userName: userName, coins: 0, energy: 100, clickPower: 1, maxEnergy: 100, regenRate: 1,
         clickLevel: 1, energyLevel: 1, regenLevel: 1,
-        costs: { click: 50, energy: 100, regen: 150 }, currentSkin: '3.png'
+        costs: { click: 50, energy: 100, regen: 150 }, currentSkin: '3.png',
+        usedPromos: [] // Массив для хранения использованных кодов
     };
 
     // === DOM ===
@@ -226,7 +244,12 @@
         lvlClick: document.getElementById('lvl-click'), valClick: document.getElementById('val-click'), costClick: document.getElementById('cost-click'), btnClick: document.getElementById('upg-click'),
         lvlEnergy: document.getElementById('lvl-energy'), valEnergy: document.getElementById('val-energy'), costEnergy: document.getElementById('cost-energy'), btnEnergy: document.getElementById('upg-energy'),
         lvlRegen: document.getElementById('lvl-regen'), valRegen: document.getElementById('val-regen'), costRegen: document.getElementById('cost-regen'), btnRegen: document.getElementById('upg-regen'),
-        skins: { '2.png': document.getElementById('skin-2'), '1.png': document.getElementById('skin-3'), '4.png': document.getElementById('skin-4') },
+        skins: {
+            '3.png': document.getElementById('skin-1'),
+            '2.png': document.getElementById('skin-2'),
+            '1.png': document.getElementById('skin-3'),
+            '4.png': document.getElementById('skin-4')
+        },
         themeToggle: document.getElementById('theme-toggle'),
         leaderboard: document.getElementById('leaderboard-list'),
         loadingScreen: document.getElementById('loading-screen'),
@@ -261,23 +284,53 @@
         }
     });
 
-     // === ЛИДЕРБОРД (С ЗАЩИТОЙ ОТ СПАМА) ===
+    // === ПРОМОКОДЫ ===
+    const PROMOS = {
+        "SORRY": 15000,
+        "ILYMD": 10000000
+    };
+
+    document.getElementById('promo-btn').addEventListener('click', () => {
+        if (!isLoaded) return;
+        const input = document.getElementById('promo-input');
+        const code = input.value.trim().toUpperCase();
+        if (!code) return;
+
+        // Проверка на повторное использование
+        if (state.usedPromos && state.usedPromos.includes(code)) {
+            if (tg) tg.HapticFeedback.notificationOccurred('error');
+            alert("Ты уже активировал этот промокод!");
+            return;
+        }
+
+        if (PROMOS[code]) {
+            state.coins += PROMOS[code];
+            if (!state.usedPromos) state.usedPromos = [];
+            state.usedPromos.push(code);
+            
+            input.value = '';
+            updateUI();
+            saveGame(true); // Принудительное сохранение
+            
+            if (tg) tg.HapticFeedback.notificationOccurred('success');
+            alert(`Успешно! Тебе начислено ${PROMOS[code].toLocaleString('ru-RU')} SavaCoins!`);
+        } else {
+            if (tg) tg.HapticFeedback.notificationOccurred('error');
+            alert("Неверный промокод!");
+        }
+    });
+
+    // === ЛИДЕРБОРД ===
     let lastLeaderboardFetch = 0;
     async function fetchLeaderboard() {
         const now = Date.now();
-        // Если прошло меньше 60 секунд с последней загрузки — не мучаем сервер
-        if (now - lastLeaderboardFetch < 60000) {
-            return; 
-        }
+        if (now - lastLeaderboardFetch < 60000) return; // Кулдаун 1 минута
         
         els.leaderboard.innerHTML = '<div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Загрузка...</div>';
         
         try {
             const res = await fetch(`${API_URL}/latest`, { headers, cache: 'no-store' });
-            
-            if (!res.ok) {
-                throw new Error(`Ошибка сервера: ${res.status}`);
-            }
+            if (!res.ok) throw new Error(`Ошибка сервера: ${res.status}`);
             
             const data = await res.json();
             const allUsers = data.record || {};
@@ -311,35 +364,30 @@
                 </div>`;
             });
             els.leaderboard.innerHTML = html;
-            
-            // Запоминаем время успешной загрузки
             lastLeaderboardFetch = Date.now();
-
         } catch (err) {
             console.error("Leaderboard error:", err);
-            // Показываем реальную ошибку на экране
             els.leaderboard.innerHTML = `<div style="text-align: center; color: #ff6b6b; margin-top: 20px; padding: 10px;">Ошибка загрузки: ${err.message}</div>`;
         }
     }
 
-    // === СОХРАНЕНИЕ (ЗАЩИЩЕНО) ===
+    // === СОХРАНЕНИЕ ===
     let isDirty = false;
     let saveTimeout;
     function markDirty() {
-        if (!isLoaded) return; // <-- ГЛАВНАЯ ЗАЩИТА
+        if (!isLoaded) return;
         isDirty = true;
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(saveGame, 2000);
     }
-    async function saveGame() {
-        if (!isLoaded || !isDirty) return;
+    async function saveGame(force = false) {
+        if (!isLoaded || (!isDirty && !force)) return;
         isDirty = false;
         try {
             await fetch(`${API_URL}/update`, {
                 method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state })
             });
-            console.log("Сохранено:", state.coins);
-        } catch (err) { isDirty = true; console.error("Save error:", err); }
+        } catch (err) { isDirty = true; }
     }
     window.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && isLoaded) {
@@ -357,30 +405,73 @@
         els.lvlClick.innerText = state.clickLevel; els.valClick.innerText = state.clickPower; els.costClick.innerText = state.costs.click; els.btnClick.disabled = state.coins < state.costs.click;
         els.lvlEnergy.innerText = state.energyLevel; els.valEnergy.innerText = state.maxEnergy; els.costEnergy.innerText = state.costs.energy; els.btnEnergy.disabled = state.coins < state.costs.energy;
         els.lvlRegen.innerText = state.regenLevel; els.valRegen.innerText = state.regenRate; els.costRegen.innerText = state.costs.regen; els.btnRegen.disabled = state.coins < state.costs.regen;
-        if (state.coins >= 10000) els.skins['2.png'].classList.remove('locked');
-        if (state.coins >= 500000) els.skins['1.png'].classList.remove('locked');
-        if (state.coins >= 10000000) els.skins['4.png'].classList.remove('locked');
+        
         updateSkin();
     }
 
+    // === СКИНЫ ===
     function updateSkin() {
-        let newSkin = '3.png';
-        if (state.coins >= 10000000) newSkin = '4.png';
-        else if (state.coins >= 500000) newSkin = '1.png';
-        else if (state.coins >= 10000) newSkin = '2.png';
-        if (state.currentSkin !== newSkin) {
-            state.currentSkin = newSkin;
-            els.img.src = newSkin;
+        // Определяем доступные скины (исходя из текущего баланса, как ты и хотел)
+        const unlocked = {
+            '3.png': true,
+            '2.png': state.coins >= 10000,
+            '1.png': state.coins >= 500000,
+            '4.png': state.coins >= 10000000
+        };
+
+        // Обновляем визуал в магазине
+        for (const skin in els.skins) {
+            if (unlocked[skin]) {
+                els.skins[skin].classList.remove('locked');
+            } else {
+                els.skins[skin].classList.add('locked');
+                // Если игрок потратил деньги и скин заблокировался, но он надет - снимаем
+                if (state.currentSkin === skin) {
+                    state.currentSkin = '3.png';
+                    if (tg) tg.HapticFeedback.notificationOccurred('warning');
+                }
+            }
+            // Подсветка активного скина
+            if (state.currentSkin === skin) {
+                els.skins[skin].classList.add('active');
+            } else {
+                els.skins[skin].classList.remove('active');
+            }
+        }
+
+        // Меняем картинку персонажа
+        if (els.img.src.indexOf(state.currentSkin) === -1) {
+            els.img.src = state.currentSkin;
             els.img.style.transform = 'scale(0.8)';
             setTimeout(() => els.img.style.transform = 'scale(1)', 200);
-            if (tg) tg.HapticFeedback.notificationOccurred('success');
         }
     }
 
-    // === КЛИК (ЗАЩИЩЕНО ОТ КЛИКА ДО ЗАГРУЗКИ) ===
+    // Функция выбора скина (вызывается по клику на карточку)
+    window.selectSkin = function(skinFile) {
+        if (!isLoaded) return;
+        
+        // Проверка, доступен ли скин
+        let isUnlocked = false;
+        if (skinFile === '3.png') isUnlocked = true;
+        else if (skinFile === '2.png' && state.coins >= 10000) isUnlocked = true;
+        else if (skinFile === '1.png' && state.coins >= 500000) isUnlocked = true;
+        else if (skinFile === '4.png' && state.coins >= 10000000) isUnlocked = true;
+
+        if (isUnlocked) {
+            state.currentSkin = skinFile;
+            updateUI();
+            if (tg) tg.HapticFeedback.impactOccurred('medium');
+        } else {
+            if (tg) tg.HapticFeedback.notificationOccurred('error');
+            alert("У тебя недостаточно монет для этого скина!");
+        }
+    };
+
+    // === КЛИК ===
     function handleClick(e) {
         e.preventDefault();
-        if (!isLoaded) return; // <-- НЕ ДАЕМ КЛИКАТЬ ДО ЗАГРУЗКИ
+        if (!isLoaded) return;
         if (state.energy >= 1) {
             state.coins += state.clickPower;
             state.energy -= 1;
@@ -412,7 +503,7 @@
         setTimeout(() => f.remove(), 800);
     }
 
-    // === ПОКУПКИ (ЗАЩИЩЕНО) ===
+    // === ПОКУПКИ ===
     els.btnClick.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.click) { state.coins -= state.costs.click; state.clickLevel++; state.clickPower++; state.costs.click = Math.floor(state.costs.click * 1.6); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
     els.btnEnergy.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.energy) { state.coins -= state.costs.energy; state.energyLevel++; state.maxEnergy += 50; state.costs.energy = Math.floor(state.costs.energy * 1.8); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
     els.btnRegen.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.regen) { state.coins -= state.costs.regen; state.regenLevel++; state.regenRate += 1; state.costs.regen = Math.floor(state.costs.regen * 2); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
@@ -427,7 +518,7 @@
         }
     }, 100);
 
-    // === ЗАГРУЗКА (ГЛАВНАЯ ЛОГИКА) ===
+    // === ЗАГРУЗКА ===
     async function loadGame() {
         try {
             const res = await fetch(`${API_URL}/latest`, { headers, cache: 'no-store' });
@@ -435,28 +526,22 @@
             const allUsers = data.record || {};
             
             if (allUsers[userId] && typeof allUsers[userId].coins === 'number') {
-                // Загружаем существующий профиль
                 state = { ...state, ...allUsers[userId] };
-                console.log("Загружен профиль. Монет:", state.coins);
+                // На случай, если у старых юзеров нет массива usedPromos
+                if (!state.usedPromos) state.usedPromos = [];
             } else {
-                // Новый игрок - сохраняем сразу, чтобы не потерять
                 state.userName = userName;
-                console.log("Новый игрок, создаем профиль");
                 await fetch(`${API_URL}/update`, {
                     method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state })
                 });
             }
         } catch (err) {
             console.error("Load error:", err);
-            // Показываем сообщение об ошибке, но разрешаем играть локально
         }
         
-        // Только теперь разрешаем играть
         isLoaded = true;
         els.userIdDisplay.innerText = "ID: " + userId;
         updateUI();
-        
-        // Прячем экран загрузки
         els.loadingScreen.classList.add('hidden');
     }
     
