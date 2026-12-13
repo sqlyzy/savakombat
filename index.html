@@ -371,27 +371,42 @@
         }
     }
 
-    // === СОХРАНЕНИЕ ===
+    // === СОХРАНЕНИЕ (ИСПРАВЛЕНО) ===
     let isDirty = false;
-    let saveTimeout;
+    
+    // Эта функция просто ставит галочку "есть что сохранить"
     function markDirty() {
         if (!isLoaded) return;
         isDirty = true;
-        clearTimeout(saveTimeout);
-        saveTimeout = setTimeout(saveGame, 2000);
     }
-    async function saveGame(force = false) {
-        if (!isLoaded || (!isDirty && !force)) return;
-        isDirty = false;
+
+    // Фоновый автосейв раз в 3 секунды
+    setInterval(async () => {
+        if (!isLoaded || !isDirty) return;
+        
+        isDirty = false; // Сбрасываем флаг, чтобы не спамить
         try {
             await fetch(`${API_URL}/update`, {
-                method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state })
+                method: 'PUT', 
+                headers: headers, 
+                body: JSON.stringify({ [userId]: state })
             });
-        } catch (err) { isDirty = true; }
-    }
+            console.log("Успешно сохранено в базу!");
+        } catch (err) {
+            isDirty = true; // Если ошибка сети, попробуем в следующий раз
+            console.error("Ошибка сохранения:", err);
+        }
+    }, 3000);
+
+    // Мгновенное сохранение, если игрок свернул Телеграм
     window.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && isLoaded) {
-            fetch(`${API_URL}/update`, { method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state }), keepalive: true });
+            fetch(`${API_URL}/update`, { 
+                method: 'PUT', 
+                headers: headers, 
+                body: JSON.stringify({ [userId]: state }), 
+                keepalive: true 
+            });
         }
     });
 
