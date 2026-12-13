@@ -7,26 +7,37 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
-        
-        /* Темная тема (по умолчанию) */
         :root {
             --bg-color: #17212b; --surface-color: #232e3c; --accent-color: #2ea6ff; 
             --gold-color: #ffd700; --text-primary: #fff; --text-secondary: #8b9baf; 
             --nav-height: 70px; --border-color: rgba(255,255,255,0.05);
         }
-        
-        /* Светлая тема */
         body.light {
             --bg-color: #f2f4f7; --surface-color: #ffffff; --accent-color: #007aff;
             --gold-color: #ff9500; --text-primary: #000000; --text-secondary: #666666;
             --border-color: rgba(0,0,0,0.08);
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
         
+        /* ЭКРАН ЗАГРУЗКИ (блокирует всё до получения данных) */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.3s;
+        }
+        #loading-screen.hidden { opacity: 0; pointer-events: none; }
+        .loader {
+            width: 50px; height: 50px; border: 5px solid var(--surface-color);
+            border-top-color: var(--accent-color); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { margin-top: 20px; font-weight: 600; color: var(--text-secondary); }
+
         .header { padding: 20px; text-align: center; z-index: 10; flex-shrink: 0; }
-        .balance-title { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+        .balance-title { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
         .balance-amount { font-size: 42px; font-weight: 900; color: var(--gold-color); text-shadow: 0 4px 20px rgba(255,215,0,0.3); line-height: 1.2; }
         
         .content { flex: 1; display: flex; flex-direction: column; position: relative; padding-bottom: calc(var(--nav-height) + 10px); }
@@ -34,7 +45,6 @@
         .tab-page.active { display: flex; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* Кликер */
         .clicker-layout { display: flex; flex-direction: column; height: 100%; align-items: center; }
         .character-area { flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; position: relative; }
         .glow-bg { position: absolute; width: 280px; height: 280px; background: radial-gradient(circle, rgba(46,166,255,0.15) 0%, rgba(23,33,43,0) 70%); border-radius: 50%; z-index: 1; }
@@ -50,7 +60,6 @@
         .click-button { width: 100%; height: 75px; border-radius: 22px; background: linear-gradient(180deg, var(--accent-color), #1e85d1); border: none; color: white; font-size: 26px; font-weight: 900; letter-spacing: 1px; cursor: pointer; box-shadow: 0 10px 25px rgba(46,166,255,0.4); transition: transform 0.1s; display: flex; justify-content: center; align-items: center; gap: 10px; }
         .click-button:active { transform: translateY(5px); box-shadow: 0 4px 10px rgba(46,166,255,0.4); }
 
-        /* Прокачка и Скины */
         .scroll-area { padding: 0 20px; overflow-y: auto; height: 100%; }
         .section-title { font-size: 24px; font-weight: 900; margin-bottom: 15px; margin-top: 10px; }
         .card { background: var(--surface-color); border-radius: 20px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; border: 1px solid var(--border-color); transition: background-color 0.3s; }
@@ -69,11 +78,8 @@
         .skin-name { font-weight: 700; font-size: 16px; }
         .skin-req { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
-        /* Настройки и Лидерборд */
         .setting-row { background: var(--surface-color); border-radius: 20px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); }
         .setting-title { font-size: 16px; font-weight: 600; }
-        
-        /* Переключатель (Свитч) */
         .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
@@ -81,7 +87,6 @@
         input:checked + .slider { background-color: var(--accent-color); }
         input:checked + .slider:before { transform: translateX(22px); }
 
-        /* Лидерборд */
         .leader-item { display: flex; align-items: center; gap: 15px; background: var(--surface-color); padding: 12px 16px; border-radius: 16px; margin-bottom: 8px; border: 1px solid var(--border-color); }
         .leader-rank { font-size: 20px; font-weight: 900; width: 30px; text-align: center; }
         .leader-name { flex: 1; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -90,7 +95,6 @@
         .rank-2 { background: rgba(192, 192, 192, 0.1); border-color: rgba(192, 192, 192, 0.3); }
         .rank-3 { background: rgba(205, 127, 50, 0.1); border-color: rgba(205, 127, 50, 0.3); }
 
-        /* Навигация */
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height); background: var(--surface-color); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--border-color); z-index: 100; padding-bottom: env(safe-area-inset-bottom); transition: background-color 0.3s; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); cursor: pointer; width: 65px; transition: 0.2s; }
         .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
@@ -102,13 +106,19 @@
     </style>
 </head>
 <body>
+
+    <!-- ЭКРАН ЗАГРУЗКИ -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">Загрузка профиля...</div>
+    </div>
+
     <div class="header">
-        <div class="balance-title">SavaCoins</div>
+        <div class="balance-title" id="user-id-display">SavaCoins</div>
         <div class="balance-amount" id="coins-display">0</div>
     </div>
 
     <div class="content">
-        <!-- КЛИКЕР -->
         <div class="tab-page active" id="tab-clicker">
             <div class="clicker-layout">
                 <div class="character-area" id="character-area">
@@ -125,7 +135,6 @@
             </div>
         </div>
 
-        <!-- ПРОКАЧКА -->
         <div class="tab-page" id="tab-upgrades">
             <div class="scroll-area">
                 <div class="section-title">Улучшения</div>
@@ -135,7 +144,6 @@
             </div>
         </div>
 
-        <!-- СКИНЫ -->
         <div class="tab-page" id="tab-skins">
             <div class="scroll-area">
                 <div class="section-title">Твои Скины</div>
@@ -146,7 +154,6 @@
             </div>
         </div>
 
-        <!-- НАСТРОЙКИ И ТОП -->
         <div class="tab-page" id="tab-settings">
             <div class="scroll-area">
                 <div class="section-title">Настройки</div>
@@ -157,39 +164,23 @@
                         <span class="slider"></span>
                     </label>
                 </div>
-
                 <div class="section-title" style="margin-top: 25px;">🏆 Топ-10 игроков</div>
-                <div id="leaderboard-list">
-                    <div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Загрузка...</div>
-                </div>
+                <div id="leaderboard-list"><div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Загрузка...</div></div>
             </div>
         </div>
     </div>
 
-    <!-- НАВИГАЦИЯ -->
     <div class="bottom-nav">
-        <div class="nav-item active" data-tab="tab-clicker">
-            <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74h2.76c1.12 0 1.99.93 1.99 2.05 0 .24-.05.48-.13.7l-1.83 5.02c-.28.77-1.01 1.25-1.83 1.25H10c-1.1 0-2-.9-2-2v-5.5c0-.65.32-1.26.85-1.63L9 11.24zm-3.6-.93c.58-.35.58-1.12 0-1.46L4 8V3l1.4-.8c.58-.35 1.3.08 1.3.75v6.56c0 .67-.72 1.1-1.3.75z"/></svg>
-            <span>Кликер</span>
-        </div>
-        <div class="nav-item" data-tab="tab-upgrades">
-            <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z"/></svg>
-            <span>Прокачка</span>
-        </div>
-        <div class="nav-item" data-tab="tab-skins">
-            <svg viewBox="0 0 24 24"><path d="M16 3l-2 2h-4L8 3H4v4l2 2v12h12V9l2-2V3z"/></svg>
-            <span>Скины</span>
-        </div>
-        <div class="nav-item" data-tab="tab-settings">
-            <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-            <span>Настройки</span>
-        </div>
+        <div class="nav-item active" data-tab="tab-clicker"><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74h2.76c1.12 0 1.99.93 1.99 2.05 0 .24-.05.48-.13.7l-1.83 5.02c-.28.77-1.01 1.25-1.83 1.25H10c-1.1 0-2-.9-2-2v-5.5c0-.65.32-1.26.85-1.63L9 11.24zm-3.6-.93c.58-.35.58-1.12 0-1.46L4 8V3l1.4-.8c.58-.35 1.3.08 1.3.75v6.56c0 .67-.72 1.1-1.3.75z"/></svg><span>Кликер</span></div>
+        <div class="nav-item" data-tab="tab-upgrades"><svg viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z"/></svg><span>Прокачка</span></div>
+        <div class="nav-item" data-tab="tab-skins"><svg viewBox="0 0 24 24"><path d="M16 3l-2 2h-4L8 3H4v4l2 2v12h12V9l2-2V3z"/></svg><span>Скины</span></div>
+        <div class="nav-item" data-tab="tab-settings"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg><span>Настройки</span></div>
     </div>
 
 <script>
     // === НАСТРОЙКИ JSONBIN ===
-    const BIN_ID = "ВСТАВЬ_СВОЙ_BIN_ID";
-    const MASTER_KEY = "ВСТАВЬ_СВОЙ_MASTER_KEY";
+    const BIN_ID = "6b1ef6f09ae09061bbac615a";
+    const MASTER_KEY = "$2a$10$ssUNn7WexgDpohDyDTg6COxOTo9mcq1sH4LOxxOxJVKk9NHlDZEIK";
     const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
     const headers = { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY };
 
@@ -197,9 +188,12 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.expand(); tg.setHeaderColor('#17212b'); tg.setBackgroundColor('#17212b'); }
 
-    // === USER ID И ИМЯ ===
+    // === ФЛАГ ЗАГРУЗКИ (главная защита от сброса) ===
+    let isLoaded = false;
+
+    // === USER ID ===
     let userId, userName;
-    if (tg?.initDataUnsafe?.user?.id) {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         userId = 'tg_' + tg.initDataUnsafe.user.id;
         userName = tg.initDataUnsafe.user.first_name || 'Игрок TG';
     } else {
@@ -211,14 +205,13 @@
         userId = stored;
         userName = 'Игрок Web';
     }
+    console.log("USER ID:", userId);
 
     // === СОСТОЯНИЕ ===
     let state = {
-        userName: userName,
-        coins: 0, energy: 100, clickPower: 1, maxEnergy: 100, regenRate: 1,
+        userName: userName, coins: 0, energy: 100, clickPower: 1, maxEnergy: 100, regenRate: 1,
         clickLevel: 1, energyLevel: 1, regenLevel: 1,
-        costs: { click: 50, energy: 100, regen: 150 },
-        currentSkin: '3.png'
+        costs: { click: 50, energy: 100, regen: 150 }, currentSkin: '3.png'
     };
 
     // === DOM ===
@@ -235,7 +228,9 @@
         lvlRegen: document.getElementById('lvl-regen'), valRegen: document.getElementById('val-regen'), costRegen: document.getElementById('cost-regen'), btnRegen: document.getElementById('upg-regen'),
         skins: { '2.png': document.getElementById('skin-2'), '1.png': document.getElementById('skin-3'), '4.png': document.getElementById('skin-4') },
         themeToggle: document.getElementById('theme-toggle'),
-        leaderboard: document.getElementById('leaderboard-list')
+        leaderboard: document.getElementById('leaderboard-list'),
+        loadingScreen: document.getElementById('loading-screen'),
+        userIdDisplay: document.getElementById('user-id-display')
     };
 
     // === ВКЛАДКИ ===
@@ -246,23 +241,16 @@
             item.classList.add('active');
             const tabId = item.getAttribute('data-tab');
             document.getElementById(tabId).classList.add('active');
-            
             if (tg) tg.HapticFeedback.selectionChanged();
-            
-            // Если открыли настройки — обновляем лидерборд
-            if (tabId === 'tab-settings') {
-                fetchLeaderboard();
-            }
+            if (tabId === 'tab-settings') fetchLeaderboard();
         });
     });
 
     // === ТЕМА ===
-    // Загрузка темы
     if (localStorage.getItem('savaTheme') === 'light') {
         document.body.classList.add('light');
         els.themeToggle.checked = true;
     }
-    // Переключение темы
     els.themeToggle.addEventListener('change', () => {
         if (els.themeToggle.checked) {
             document.body.classList.add('light');
@@ -273,18 +261,30 @@
         }
     });
 
-    // === ЛИДЕРБОРД ===
+     // === ЛИДЕРБОРД (С ЗАЩИТОЙ ОТ СПАМА) ===
+    let lastLeaderboardFetch = 0;
     async function fetchLeaderboard() {
+        const now = Date.now();
+        // Если прошло меньше 60 секунд с последней загрузки — не мучаем сервер
+        if (now - lastLeaderboardFetch < 60000) {
+            return; 
+        }
+        
         els.leaderboard.innerHTML = '<div style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Загрузка...</div>';
+        
         try {
-            const res = await fetch(`${API_URL}/latest`, { headers });
+            const res = await fetch(`${API_URL}/latest`, { headers, cache: 'no-store' });
+            
+            if (!res.ok) {
+                throw new Error(`Ошибка сервера: ${res.status}`);
+            }
+            
             const data = await res.json();
             const allUsers = data.record || {};
             
-            // Превращаем объект в массив, сортируем по монетам
             const usersArray = Object.entries(allUsers)
                 .map(([id, data]) => ({ id, ...data }))
-                .filter(u => u.coins !== undefined) // Фильтруем мусор
+                .filter(u => u.coins !== undefined && typeof u.coins === 'number')
                 .sort((a, b) => b.coins - a.coins)
                 .slice(0, 10);
 
@@ -301,45 +301,48 @@
                 else if (index === 1) { rankIcon = '🥈'; rankClass = 'rank-2'; }
                 else if (index === 2) { rankIcon = '🥉'; rankClass = 'rank-3'; }
                 
-                // Если это ты — подсвечиваем
                 const isMe = user.id === userId;
-                const name = user.userName || user.id; // Берем имя, если нет — айди
+                const name = user.userName || user.id;
 
-                html += `
-                    <div class="leader-item ${rankClass}" style="${isMe ? 'border: 2px solid var(--accent-color);' : ''}">
-                        <div class="leader-rank">${rankIcon}</div>
-                        <div class="leader-name">${isMe ? 'Вы' : name}</div>
-                        <div class="leader-coins">${Math.floor(user.coins).toLocaleString('ru-RU')} 🪙</div>
-                    </div>
-                `;
+                html += `<div class="leader-item ${rankClass}" style="${isMe ? 'border: 2px solid var(--accent-color);' : ''}">
+                    <div class="leader-rank">${rankIcon}</div>
+                    <div class="leader-name">${isMe ? 'Вы' : name}</div>
+                    <div class="leader-coins">${Math.floor(user.coins).toLocaleString('ru-RU')} 🪙</div>
+                </div>`;
             });
             els.leaderboard.innerHTML = html;
+            
+            // Запоминаем время успешной загрузки
+            lastLeaderboardFetch = Date.now();
 
         } catch (err) {
-            console.error("Ошибка лидерборда:", err);
-            els.leaderboard.innerHTML = '<div style="text-align: center; color: var(--text-secondary);">Ошибка загрузки</div>';
+            console.error("Leaderboard error:", err);
+            // Показываем реальную ошибку на экране
+            els.leaderboard.innerHTML = `<div style="text-align: center; color: #ff6b6b; margin-top: 20px; padding: 10px;">Ошибка загрузки: ${err.message}</div>`;
         }
     }
 
-    // === СОХРАНЕНИЕ ===
+    // === СОХРАНЕНИЕ (ЗАЩИЩЕНО) ===
     let isDirty = false;
     let saveTimeout;
     function markDirty() {
+        if (!isLoaded) return; // <-- ГЛАВНАЯ ЗАЩИТА
         isDirty = true;
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(saveGame, 2000);
     }
     async function saveGame() {
-        if (!isDirty) return;
+        if (!isLoaded || !isDirty) return;
         isDirty = false;
         try {
             await fetch(`${API_URL}/update`, {
                 method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state })
             });
-        } catch (err) { isDirty = true; }
+            console.log("Сохранено:", state.coins);
+        } catch (err) { isDirty = true; console.error("Save error:", err); }
     }
     window.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
+        if (document.visibilityState === 'hidden' && isLoaded) {
             fetch(`${API_URL}/update`, { method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state }), keepalive: true });
         }
     });
@@ -374,9 +377,10 @@
         }
     }
 
-    // === КЛИК ===
+    // === КЛИК (ЗАЩИЩЕНО ОТ КЛИКА ДО ЗАГРУЗКИ) ===
     function handleClick(e) {
         e.preventDefault();
+        if (!isLoaded) return; // <-- НЕ ДАЕМ КЛИКАТЬ ДО ЗАГРУЗКИ
         if (state.energy >= 1) {
             state.coins += state.clickPower;
             state.energy -= 1;
@@ -408,13 +412,14 @@
         setTimeout(() => f.remove(), 800);
     }
 
-    // === ПОКУПКИ ===
-    els.btnClick.onclick = () => { if (state.coins >= state.costs.click) { state.coins -= state.costs.click; state.clickLevel++; state.clickPower++; state.costs.click = Math.floor(state.costs.click * 1.6); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
-    els.btnEnergy.onclick = () => { if (state.coins >= state.costs.energy) { state.coins -= state.costs.energy; state.energyLevel++; state.maxEnergy += 50; state.costs.energy = Math.floor(state.costs.energy * 1.8); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
-    els.btnRegen.onclick = () => { if (state.coins >= state.costs.regen) { state.coins -= state.costs.regen; state.regenLevel++; state.regenRate += 1; state.costs.regen = Math.floor(state.costs.regen * 2); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
+    // === ПОКУПКИ (ЗАЩИЩЕНО) ===
+    els.btnClick.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.click) { state.coins -= state.costs.click; state.clickLevel++; state.clickPower++; state.costs.click = Math.floor(state.costs.click * 1.6); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
+    els.btnEnergy.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.energy) { state.coins -= state.costs.energy; state.energyLevel++; state.maxEnergy += 50; state.costs.energy = Math.floor(state.costs.energy * 1.8); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
+    els.btnRegen.onclick = () => { if (!isLoaded) return; if (state.coins >= state.costs.regen) { state.coins -= state.costs.regen; state.regenLevel++; state.regenRate += 1; state.costs.regen = Math.floor(state.costs.regen * 2); updateUI(); if (tg) tg.HapticFeedback.impactOccurred('medium'); } };
 
     // === РЕГЕНЕРАЦИЯ ===
     setInterval(() => {
+        if (!isLoaded) return;
         if (state.energy < state.maxEnergy) {
             state.energy += state.regenRate / 10;
             if (state.energy > state.maxEnergy) state.energy = state.maxEnergy;
@@ -422,21 +427,39 @@
         }
     }, 100);
 
-    // === ЗАГРУЗКА ===
+    // === ЗАГРУЗКА (ГЛАВНАЯ ЛОГИКА) ===
     async function loadGame() {
         try {
-            const res = await fetch(`${API_URL}/latest`, { headers });
+            const res = await fetch(`${API_URL}/latest`, { headers, cache: 'no-store' });
             const data = await res.json();
             const allUsers = data.record || {};
-            if (allUsers[userId]) {
+            
+            if (allUsers[userId] && typeof allUsers[userId].coins === 'number') {
+                // Загружаем существующий профиль
                 state = { ...state, ...allUsers[userId] };
+                console.log("Загружен профиль. Монет:", state.coins);
             } else {
-                // Если это первый заход, сохраняем имя
+                // Новый игрок - сохраняем сразу, чтобы не потерять
                 state.userName = userName;
+                console.log("Новый игрок, создаем профиль");
+                await fetch(`${API_URL}/update`, {
+                    method: 'PUT', headers: headers, body: JSON.stringify({ [userId]: state })
+                });
             }
-        } catch (err) {}
+        } catch (err) {
+            console.error("Load error:", err);
+            // Показываем сообщение об ошибке, но разрешаем играть локально
+        }
+        
+        // Только теперь разрешаем играть
+        isLoaded = true;
+        els.userIdDisplay.innerText = "ID: " + userId;
         updateUI();
+        
+        // Прячем экран загрузки
+        els.loadingScreen.classList.add('hidden');
     }
+    
     loadGame();
 </script>
 </body>
